@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divy Power - Solar Spin & Win</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #f39c12;
+            --secondary-color: #2c3e50;
+            --brand-blue: #2980b9;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 95%;
+            max-width: 550px; /* Container thoda wide kiya hai */
+        }
+        .brand-header {
+            color: var(--secondary-color);
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+        }
+        .hidden { display: none; }
+        
+        /* Form Styling */
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus { border-color: var(--primary-color); outline: none; }
+        
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover { background: #e67e22; transform: translateY(-2px); }
+
+        /* Bigger Wheel Styling */
+        .wheel-container {
+            position: relative;
+            margin: 25px auto;
+            width: 400px; /* Wheel size badha diya */
+            height: 400px;
+        }
+        #canvas {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+        #pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #2c3e50; /* Pointer color contrast */
+            z-index: 10;
+        }
+
+        /* Result Page */
+        .result-box {
+            padding: 25px;
+            border: 3px dashed var(--primary-color);
+            background: #fffdf5;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        .whatsapp-link { color: #25D366; font-weight: bold; font-size: 1.1rem; }
+        .site-link { color: var(--brand-blue); text-decoration: underline; font-weight: bold; }
+        
+        @media (max-width: 450px) {
+            .wheel-container { width: 300px; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: REGISTRATION -->
+    <div id="page1" class="container">
+        <div class="brand-header">Divy Power Pvt. Ltd.</div>
+        <hr style="opacity: 0.2;">
+        <h2>Register to Spin</h2>
+        <p>Apni details fill karein aur jeetein exciting rewards!</p>
+        <form id="regForm">
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="tel" id="contact" placeholder="Contact Number (10 digits)" pattern="[0-9]{10}" required>
+            <button type="submit">Start Game</button>
+        </form>
+        <p id="errorMsg" style="color: red; font-size: 14px; font-weight: bold;"></p>
+    </div>
+
+    <!-- PAGE 2: SPIN WHEEL -->
+    <div id="page2" class="container hidden">
+        <div class="brand-header">Divy Power Pvt. Ltd.</div>
+        <h2>Spin the Solar Wheel!</h2>
+        <div class="wheel-container">
+            <div id="pointer"></div>
+            <canvas id="canvas" width="800" height="800"></canvas>
+        </div>
+        <button id="spinBtn">SPIN NOW</button>
+    </div>
+
+    <!-- PAGE 3: RESULT -->
+    <div id="page3" class="container hidden">
+        <div class="brand-header">Divy Power Pvt. Ltd.</div>
+        <h2 style="color: #27ae60;">Congratulations! 🎉</h2>
+        <div class="result-box">
+            <p style="font-size: 1.1rem;">Aapne jeeta hai:</p>
+            <h2 id="prizeText" style="color: #e67e22; margin: 10px 0;"></h2>
+            <hr style="border: 0.5px solid #eee;">
+            <p>Is prize ko redeem karne ke liye screenshot share karein:<br> 
+               <span class="whatsapp-link">📲 7065028806</span></p>
+            <p>References register karne ke liye yahan visit karein:<br>
+               <a href="https://Customer.divypower.in/login" class="site-link" target="_blank">Customer.divypower.in/login</a></p>
+        </div>
+        <br>
+        <button onclick="window.location.href='https://www.google.com'" style="background: #95a5a6;">Back to Home</button>
+    </div>
+
+    <script>
+        const options = [
+            "500 Extra for Lead Conv.",
+            "500 Off on Solar Service",
+            "Extra Discount (Next 2 Cust.)",
+            "Gift Voucher",
+            "Better Luck Next Time"
+        ];
+        const colors = ["#f1c40f", "#e67e22", "#e74c3c", "#9b59b6", "#3498db"];
+        
+        let startAngle = 0;
+        let arc = Math.PI / (options.length / 2);
+        let spinTimeout = null;
+        let spinAngleStart = 10;
+        let spinTime = 0;
+        let spinTimeTotal = 0;
+        let ctx;
+
+        // --- Registration Logic ---
+        const regForm = document.getElementById('regForm');
+        regForm.onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.toLowerCase();
+            const contact = document.getElementById('contact').value;
+
+            const existingUsers = JSON.parse(localStorage.getItem('solarUsers') || '[]');
+            const isDuplicate = existingUsers.find(u => u.email === email || u.contact === contact);
+
+            if (isDuplicate) {
+                document.getElementById('errorMsg').innerText = "Ye Email ya Contact pehle se use ho chuka hai!";
+                return;
+            }
+
+            existingUsers.push({ email, contact });
+            localStorage.setItem('solarUsers', JSON.stringify(existingUsers));
+
+            document.getElementById('page1').classList.add('hidden');
+            document.getElementById('page2').classList.remove('hidden');
+            setTimeout(drawWheel, 100); 
+        };
+
+        // --- Wheel Logic ---
+        function drawWheel() {
+            const canvas = document.getElementById("canvas");
+            if (canvas.getContext) {
+                ctx = canvas.getContext("2d");
+                ctx.clearRect(0,0,800,800);
+                
+                for(let i = 0; i < options.length; i++) {
+                    let angle = startAngle + i * arc;
+                    ctx.fillStyle = colors[i];
+                    
+                    // Slice drawing
+                    ctx.beginPath();
+                    ctx.arc(400, 400, 380, angle, angle + arc, false);
+                    ctx.lineTo(400, 400);
+                    ctx.fill();
+                    ctx.strokeStyle = "white";
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    // Text drawing
+                    ctx.save();
+                    ctx.fillStyle = "white";
+                    ctx.translate(400 + Math.cos(angle + arc / 2) * 250, 400 + Math.sin(angle + arc / 2) * 250);
+                    ctx.rotate(angle + arc / 2 + Math.PI / 2);
+                    
+                    ctx.font = 'bold 22px Arial'; // Font size badhaya for visibility
+                    const text = options[i];
+                    // Multi-line text handling if needed, but here we just wrap center
+                    ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
+                    ctx.restore();
+                }
+            }
+        }
+
+        document.getElementById("spinBtn").onclick = () => {
+            document.getElementById("spinBtn").disabled = true;
+            document.getElementById("spinBtn").style.opacity = "0.5";
+            spinAngleStart = Math.random() * 10 + 10;
+            spinTime = 0;
+            spinTimeTotal = Math.random() * 3 + 4 * 1000;
+            rotateWheel();
+        };
+
+        function rotateWheel() {
+            spinTime += 30;
+            if(spinTime >= spinTimeTotal) {
+                stopRotateWheel();
+                return;
+            }
+            let spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+            startAngle += (spinAngle * Math.PI / 180);
+            drawWheel();
+            spinTimeout = setTimeout(rotateWheel, 30);
+        }
+
+        function stopRotateWheel() {
+            clearTimeout(spinTimeout);
+            let degrees = startAngle * 180 / Math.PI + 90;
+            let arcd = arc * 180 / Math.PI;
+            let index = Math.floor((360 - degrees % 360) / arcd);
+            const result = options[index];
+            showResult(result);
+        }
+
+        function easeOut(t, b, c, d) {
+            let ts = (t /= d) * t;
+            let tc = ts * t;
+            return b + c * (tc + -3 * ts + 3 * t);
+        }
+
+        function showResult(prize) {
+            setTimeout(() => {
+                document.getElementById('page2').classList.add('hidden');
+                document.getElementById('page3').classList.remove('hidden');
+                document.getElementById('prizeText').innerText = prize;
+                
+                confetti({
+                    particleCount: 200,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#f39c12', '#2980b9', '#ffffff']
+                });
+            }, 800);
+        }
+    </script>
+</body>
+</html>
